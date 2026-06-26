@@ -10,6 +10,7 @@ and the conditional edge routes directly to audit → END.
 """
 
 from dotenv import load_dotenv
+
 load_dotenv()
 
 from langgraph.graph import StateGraph, END
@@ -27,6 +28,7 @@ from app.audit.logger import log_query
 
 
 # ── Nodes ─────────────────────────────────────────────────────────────────────
+
 
 def input_guard_node(state: PipelineState) -> PipelineState:
     try:
@@ -92,16 +94,20 @@ def audit_node(state: PipelineState) -> PipelineState:
 
 # ── Conditional routing ───────────────────────────────────────────────────────
 
+
 def _route_or_continue(next_node: str):
     """Return a routing function: go to next_node unless an error status is set."""
+
     def _route(state: PipelineState) -> str:
         if state.get("status") and state["status"] != "success":
             return "audit"
         return next_node
+
     return _route
 
 
 # ── Build graph ───────────────────────────────────────────────────────────────
+
 
 def build_graph() -> StateGraph:
     g = StateGraph(PipelineState)
@@ -117,11 +123,11 @@ def build_graph() -> StateGraph:
 
     g.set_entry_point("input_guard")
 
-    g.add_conditional_edges("input_guard",    _route_or_continue("schema_retrieval"))
+    g.add_conditional_edges("input_guard", _route_or_continue("schema_retrieval"))
     g.add_conditional_edges("schema_retrieval", _route_or_continue("sql_generation"))
     g.add_conditional_edges("sql_generation", _route_or_continue("sql_validation"))
     g.add_conditional_edges("sql_validation", _route_or_continue("db_execution"))
-    g.add_conditional_edges("db_execution",   _route_or_continue("output_scrubber"))
+    g.add_conditional_edges("db_execution", _route_or_continue("output_scrubber"))
     g.add_conditional_edges("output_scrubber", _route_or_continue("result_analyzer"))
     g.add_conditional_edges("result_analyzer", _route_or_continue("audit"))
     g.add_edge("audit", END)

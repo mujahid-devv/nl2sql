@@ -14,7 +14,6 @@ Usage:
 """
 
 import re
-import os
 import unicodedata
 
 from openai import OpenAI
@@ -84,6 +83,7 @@ def _get_client() -> OpenAI:
 
 # ── Public function ───────────────────────────────────────────────────────────
 
+
 @traceable(name="input_guard", run_type="chain")
 def guard_input(text: str) -> str:
     """
@@ -119,16 +119,12 @@ def guard_input(text: str) -> str:
     # ── Stage 1b: SQL keyword scan ────────────────────────────────────────────
     for pattern in _SQL_RE:
         if pattern.search(text):
-            raise GuardError(
-                f"Input contains a disallowed SQL keyword or pattern."
-            )
+            raise GuardError("Input contains a disallowed SQL keyword or pattern.")
 
     # ── Stage 1c: prompt injection pattern scan ───────────────────────────────
     for pattern in _INJECT_RE:
         if pattern.search(text):
-            raise GuardError(
-                "Input contains a prompt injection pattern."
-            )
+            raise GuardError("Input contains a prompt injection pattern.")
 
     # ── Stage 2: LLM classifier ───────────────────────────────────────────────
     client = _get_client()
