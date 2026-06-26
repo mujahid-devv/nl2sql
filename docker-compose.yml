@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  delivery-db:
+    image: postgres
+    container_name: delivery-db
+    environment:
+      POSTGRES_PASSWORD: pass
+      POSTGRES_USER: admin
+      POSTGRES_DB: delivery
+    ports:
+      - "5433:5432"

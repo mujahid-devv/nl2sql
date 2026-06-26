@@ -1,0 +1,28 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+.env
+
+# ChromaDB local vector store
+chroma_db/
+
+# Audit log — append-only, not for version control
+app/audit/audit.log
+
+# Red-team result files
+tests/results/
+data/
+tasks/
+context.md
+git commits.md
+.vscode/
+.mimocode/
+.devcontainers/
+Dockerfile
