@@ -43,10 +43,6 @@ def scrub(rows: list[dict]) -> list[dict]:
     """
     scrubbed = []
     for row in rows:
-        clean = {
-            k: v
-            for k, v in row.items()
-            if k.lower() not in BLOCKED_COLUMNS
-        }
+        clean = {k: v for k, v in row.items() if k.lower() not in BLOCKED_COLUMNS}
         scrubbed.append(clean)
     return scrubbed

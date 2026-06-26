@@ -1,34 +1,25 @@
 """
-FastAPI layer — thin HTTP wrapper around the LangGraph pipeline.
+FastAPI layer — thin HTTP wrapper around the LangGraph pipelines.
 
 Endpoints:
     GET  /health      — liveness check
-    POST /query       — run a natural language question through the pipeline
+    POST /query       — NL-to-SQL analytics pipeline
+    POST /dispute     — Customer dispute resolver pipeline
 """
 
 from fastapi import FastAPI
-from pydantic import BaseModel, Field
 
 from app.graph import graph
+from app.dispute.graph import dispute_graph
+from app.models import QueryRequest, QueryResponse, DisputeRequest, DisputeResponse
 
 app = FastAPI(title="NL-to-SQL API", version="1.0.0")
 
 
-# ── Request / Response models ─────────────────────────────────────────────────
-
-class QueryRequest(BaseModel):
-    question: str = Field(..., min_length=1, max_length=500)
-
-
-class QueryResponse(BaseModel):
-    status: str
-    rows: list[dict]
-    row_count: int
-    analysis: str | None = None
-    error_reason: str | None = None
 
 
 # ── Endpoints ─────────────────────────────────────────────────────────────────
+
 
 @app.get("/health")
 def health():
@@ -44,5 +35,21 @@ def query(request: QueryRequest):
         rows=result.get("scrubbed_results", []),
         row_count=len(result.get("scrubbed_results", [])),
         analysis=result.get("analysis"),
+        error_reason=result.get("error_reason"),
+    )
+
+
+# ── Dispute resolver ──────────────────────────────────────────────────────────
+
+
+@app.post("/dispute", response_model=DisputeResponse)
+def dispute(request: DisputeRequest):
+    result = dispute_graph.invoke({"raw_input": request.text})
+
+    return DisputeResponse(
+        status=result.get("status", "success"),
+        order_id=result.get("order_id"),
+        case_summary=result.get("case_summary"),
+        response_draft=result.get("response_draft"),
         error_reason=result.get("error_reason"),
     )

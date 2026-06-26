@@ -88,9 +88,7 @@ def validate_sql(sql: str) -> str:
     # ── Check 2: must be SELECT ───────────────────────────────────────────────
     if not isinstance(statement, exp.Select):
         stmt_type = type(statement).__name__.upper()
-        raise ValidationError(
-            f"Only SELECT statements are allowed. Got: {stmt_type}."
-        )
+        raise ValidationError(f"Only SELECT statements are allowed. Got: {stmt_type}.")
 
     # ── Check 3: no system/catalog sources ───────────────────────────────────
     for table in statement.find_all(exp.Table):
@@ -98,27 +96,22 @@ def validate_sql(sql: str) -> str:
         tbl = (table.name or "").lower()
 
         if db in FORBIDDEN_SOURCES or tbl in FORBIDDEN_SOURCES:
-            raise ValidationError(
-                f"Access to system table '{db or tbl}' is forbidden."
-            )
+            raise ValidationError(f"Access to system table '{db or tbl}' is forbidden.")
 
     # ── Check 4: table allowlist ──────────────────────────────────────────────
     for table in statement.find_all(exp.Table):
         tbl = (table.name or "").lower()
         if tbl and tbl not in ALLOWED_TABLES:
-            raise ValidationError(
-                f"Table '{tbl}' is not in the allowed table list."
-            )
+            raise ValidationError(f"Table '{tbl}' is not in the allowed table list.")
 
     # ── Check 5: belt-and-suspenders keyword scan ─────────────────────────────
     sql_lower = sql.lower()
     for keyword in _FORBIDDEN_KEYWORDS:
         # Match as whole word to avoid false positives (e.g. "created_at" contains "create")
         import re
+
         if re.search(rf"\b{keyword}\b", sql_lower):
-            raise ValidationError(
-                f"Forbidden keyword detected in SQL: '{keyword}'."
-            )
+            raise ValidationError(f"Forbidden keyword detected in SQL: '{keyword}'.")
 
     # ── Check 6: inject LIMIT if missing ─────────────────────────────────────
     if statement.args.get("limit") is None:

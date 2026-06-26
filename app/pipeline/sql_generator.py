@@ -66,10 +66,7 @@ def generate_sql(question: str, schema_context: str) -> str:
     """
     client = _get_client()
 
-    user_message = (
-        f"Schema context:\n{schema_context}\n\n"
-        f"Question: {question}"
-    )
+    user_message = f"Schema context:\n{schema_context}\n\n" f"Question: {question}"
 
     response = client.chat.completions.create(
         model=_MODEL,

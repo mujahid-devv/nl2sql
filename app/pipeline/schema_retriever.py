@@ -22,8 +22,8 @@ EMBEDDING_MODEL = "text-embedding-3-small"
 # within DISTANCE_THRESHOLD of the closest match, capped at MAX_TABLES.
 # This lets simple queries get 2-3 tables and complex multi-table queries get more,
 # instead of a fixed top-k that silently drops needed tables.
-MAX_TABLES = 6           # hard cap — never expose more than this many tables
-MIN_TABLES = 2           # always return at least this many (best matches)
+MAX_TABLES = 6  # hard cap — never expose more than this many tables
+MIN_TABLES = 2  # always return at least this many (best matches)
 DISTANCE_THRESHOLD = 0.5  # include tables within this cosine distance of the best match
 
 _client: OpenAI | None = None

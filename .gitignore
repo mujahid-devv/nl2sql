@@ -26,3 +26,7 @@ git commits.md
 .mimocode/
 .devcontainers/
 Dockerfile
+
+.ruff_cache/
+*.ruff-cache
+idea.md

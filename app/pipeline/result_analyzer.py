@@ -69,7 +69,8 @@ def analyze_results(question: str, sql: str, rows: list[dict]) -> str:
 
     truncation_note = (
         f"\n\n(Note: only the first {_MAX_ROWS_IN_PROMPT} of {len(rows)} rows are shown above.)"
-        if truncated else ""
+        if truncated
+        else ""
     )
 
     user_message = (
