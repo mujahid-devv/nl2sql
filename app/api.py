@@ -7,15 +7,14 @@ Endpoints:
     POST /dispute     — Customer dispute resolver pipeline
 """
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 
 from app.graph import graph
 from app.dispute.graph import dispute_graph
 from app.models import QueryRequest, QueryResponse, DisputeRequest, DisputeResponse
+from app.session import new_session, get_history, append_turn
 
 app = FastAPI(title="NL-to-SQL API", version="1.0.0")
-
-
 
 
 # ── Endpoints ─────────────────────────────────────────────────────────────────
@@ -28,14 +27,38 @@ def health():
 
 @app.post("/query", response_model=QueryResponse)
 def query(request: QueryRequest):
-    result = graph.invoke({"question": request.question})
+    if request.conversation_id is None:
+        session_id = new_session()
+        history = []
+    else:
+        history = get_history(request.conversation_id)
+        if history is None:
+            raise HTTPException(status_code=400, detail="Unknown conversation_id")
+        session_id = request.conversation_id
+
+    result = graph.invoke(
+        {
+            "question": request.question,
+            "conversation_history": history,
+        }
+    )
+
+    if result.get("status") == "success":
+        append_turn(
+            session_id,
+            question=request.question,
+            sql=result.get("validated_sql") or result.get("generated_sql", ""),
+            answer=result.get("analysis", ""),
+        )
 
     return QueryResponse(
         status=result.get("status", "success"),
         rows=result.get("scrubbed_results", []),
         row_count=len(result.get("scrubbed_results", [])),
+        sql=result.get("validated_sql") or result.get("generated_sql"),
         analysis=result.get("analysis"),
         error_reason=result.get("error_reason"),
+        conversation_id=session_id,
     )
 
 

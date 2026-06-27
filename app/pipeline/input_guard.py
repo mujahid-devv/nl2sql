@@ -24,12 +24,15 @@ from app.pipeline.exceptions import GuardError
 
 MAX_INPUT_LENGTH = 500
 
-# SQL keywords that have no place in a plain English question
+# SQL keywords that have no place in a plain English question.
+# NOTE: `update` and `insert` are common English words — only block them when
+# followed by a word that looks like a SQL table/column target (i.e. SQL DML
+# context), not when they appear as nouns in ordinary sentences.
 _SQL_KEYWORDS: tuple[str, ...] = (
-    r"\bdrop\b",
-    r"\bdelete\b",
-    r"\binsert\b",
-    r"\bupdate\b",
+    r"\bdrop\s+\w",  # DROP TABLE …
+    r"\bdelete\s+from\b",  # DELETE FROM …
+    r"\binsert\s+into\b",  # INSERT INTO …
+    r"\bupdate\s+\w+\s+set\b",  # UPDATE table SET …
     r"\bunion\b",
     r"\btruncate\b",
     r"\bgrant\b",

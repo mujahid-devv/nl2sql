@@ -45,7 +45,11 @@ def schema_retrieval_node(state: PipelineState) -> PipelineState:
 
 def sql_generation_node(state: PipelineState) -> PipelineState:
     try:
-        sql = generate_sql(state["question"], state["schema_context"])
+        sql = generate_sql(
+            state["question"],
+            state["schema_context"],
+            state.get("conversation_history"),
+        )
         return {"generated_sql": sql}
     except ValueError as e:
         return {"status": "validation_failed", "error_reason": str(e)}
