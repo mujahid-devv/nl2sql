@@ -3,14 +3,17 @@ from pydantic import BaseModel, Field
 
 class QueryRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=500)
+    conversation_id: str | None = None
 
 
 class QueryResponse(BaseModel):
     status: str
     rows: list[dict]
     row_count: int
+    sql: str | None = None
     analysis: str | None = None
     error_reason: str | None = None
+    conversation_id: str
 
 
 class DisputeRequest(BaseModel):

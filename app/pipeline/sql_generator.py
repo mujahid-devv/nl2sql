@@ -48,7 +48,11 @@ def _strip_markdown(text: str) -> str:
 
 
 @traceable(name="sql_generator", run_type="llm")
-def generate_sql(question: str, schema_context: str) -> str:
+def generate_sql(
+    question: str,
+    schema_context: str,
+    history: list[dict] | None = None,
+) -> str:
     """
     Generate a SQL SELECT statement from a natural language question.
 
@@ -56,6 +60,9 @@ def generate_sql(question: str, schema_context: str) -> str:
         question: The user's natural language query.
         schema_context: Formatted schema string from the schema retriever
                         containing only the relevant table definitions.
+        history: Optional list of prior turns [{question, sql, answer}] for
+                 multi-turn context. When provided, prior Q→SQL pairs are
+                 injected so the model can resolve follow-up references.
 
     Returns:
         Raw SQL string ready to be passed to the SQL validator.
@@ -66,7 +73,18 @@ def generate_sql(question: str, schema_context: str) -> str:
     """
     client = _get_client()
 
-    user_message = f"Schema context:\n{schema_context}\n\n" f"Question: {question}"
+    if history:
+        turns = "\n".join(
+            f'Turn {i + 1}: Q: "{t["question"]}" → SQL: {t["sql"]}'
+            for i, t in enumerate(history)
+        )
+        user_message = (
+            f"Schema context:\n{schema_context}\n\n"
+            f"Prior conversation turns:\n{turns}\n\n"
+            f"Current question: {question}"
+        )
+    else:
+        user_message = f"Schema context:\n{schema_context}\n\nQuestion: {question}"
 
     response = client.chat.completions.create(
         model=_MODEL,
